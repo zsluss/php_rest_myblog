@@ -1,40 +1,43 @@
-
 //POST REQUEST
 
 $(document).ready(function(){
     $('#postMessage').click(function(e){
         e.preventDefault();
 
-        //serialize form data
-        var url = $('form').serialize();
+        //get form data
+        var titleInput = document.querySelector('input[name="title"]');
+        var bodyInput = document.querySelector('textarea[name="body"]');
+        var authorInput = document.querySelector('input[name="author"]');
+        var categoryInput = document.querySelector('input[name="category_id"]');
 
-        //function to turn url to an object
-        function getUrlVars(url) {
-            var hash;
-            var myJson = {};
-            var hashes = url.slice(url.indexOf('?') + 1).split('&');
-            for (var i = 0; i < hashes.length; i++) {
-                hash = hashes[i].split('=');
-                myJson[hash[0]] = hash[1];
-            }
-            return JSON.stringify(myJson);
-        }
+        var formData = {
+            title: titleInput ? titleInput.value : '',
+            body: bodyInput ? bodyInput.value : '',
+            author: authorInput ? authorInput.value : '',
+            category_id: categoryInput ? categoryInput.value : ''
+        };
 
-        //pass serialized data to function
-        var test = getUrlVars(url);
+        console.log('Posting data:', formData);
 
         //post with ajax
         $.ajax({
             type:"POST",
-            url: "/Work folders/OOP php/RESTFUL traversy/php_rest_myblog/api/post/create.php",
-            data: test,
-            ContentType:"application/json",
+            url: "api/post/create.php",
+            data: JSON.stringify(formData),
+            contentType:"application/json",
 
-            success:function(){
+            success:function(response){
+                console.log('Success response:', response);
                 alert('successfully posted');
+                document.getElementById('apiform').reset();
+                // Auto-refresh the message list
+                document.getElementById('getMessage').click();
             },
-            error:function(){
-                alert('Could not be posted');
+            error:function(xhr, status, error){
+                console.log('Error status:', xhr.status);
+                console.log('Error response:', xhr.responseText);
+                console.log('Error:', error);
+                alert('Could not be posted: ' + xhr.responseText);
             }
 
         });
@@ -43,39 +46,40 @@ $(document).ready(function(){
     
 
 //GET REQUEST
+$(document).ready(function () {
+    $('#getMessage').on('click', function (e) {
+        e.preventDefault();
 
-  document.addEventListener('DOMContentLoaded',function(){
-  document.getElementById('getMessage').onclick=function(){
-       
-       var req;
-       req=new XMLHttpRequest();
-       req.open("GET", '/Work folders/OOP php/RESTFUL traversy/php_rest_myblog/api/post/read.php',true);
-       req.send();
-      
-       req.onload=function(){
-       var json=JSON.parse(req.responseText);
+        $.ajax({
+            type: "GET",
+            url: "api/post/read.php",
+            dataType: "json",
+            success: function (json) {
+                var son = json.filter(function (val) {
+                    return (val.id >= 1);
+                });
 
-       //limit data called
-       var son = json.filter(function(val) {
-              return (val.id >= 4);  
-          });
+                var html = "";
 
-      var html = "";
+                son.forEach(function (val) {
+                    var keys = Object.keys(val);
 
-      //loop and display data
-      son.forEach(function(val) {
-          var keys = Object.keys(val);
+                    html += "<div class='cat'>";
+                    keys.forEach(function (key) {
+                        html += "<strong>" + key + "</strong>: " + val[key] + "<br>";
+                    });
+                    html += "</div><br>";
+                });
 
-          html += "<div class = 'cat'>";
-              keys.forEach(function(key) {
-              html += "<strong>" + key + "</strong>: " + val[key] + "<br>";
-              });
-          html += "</div><br>";
-      });
+                var messageEl = document.querySelector('.message');
+                if (messageEl) {
+                    messageEl.innerHTML = html;
+                }
+            },
+            error: function (xhr) {
+                console.log('GET error:', xhr.status, xhr.responseText);
+            }
+        });
+    });
+});
 
-      //append in message class
-      document.getElementsByClassName('message')[0].innerHTML=html;         
-      };
-    };
-  });
-  

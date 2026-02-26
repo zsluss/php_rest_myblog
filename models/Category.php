@@ -44,7 +44,7 @@
         FROM
           ' . $this->table . '
       WHERE id = ?
-      LIMIT 0,1';
+      LIMIT 1';
 
       //Prepare statement
       $stmt = $this->conn->prepare($query);
@@ -65,10 +65,7 @@
   // Create Category
   public function create() {
     // Create Query
-    $query = 'INSERT INTO ' .
-      $this->table . '
-    SET
-      name = :name';
+    $query = 'INSERT INTO ' . $this->table . ' (name) VALUES (:name)';
 
   // Prepare Statement
   $stmt = $this->conn->prepare($query);
@@ -77,15 +74,12 @@
   $this->name = htmlspecialchars(strip_tags($this->name));
 
   // Bind data
-  $stmt-> bindParam(':name', $this->name);
+  $stmt->bindParam(':name', $this->name);
 
   // Execute query
   if($stmt->execute()) {
     return true;
   }
-
-  // Print error if something goes wrong
-  printf("Error: $s.\n", $stmt->error);
 
   return false;
   }
@@ -116,9 +110,6 @@
     return true;
   }
 
-  // Print error if something goes wrong
-  printf("Error: $s.\n", $stmt->error);
-
   return false;
   }
 
@@ -140,9 +131,6 @@
     if($stmt->execute()) {
       return true;
     }
-
-    // Print error if something goes wrong
-    printf("Error: $s.\n", $stmt->error);
 
     return false;
     }
